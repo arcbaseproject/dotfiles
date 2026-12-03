@@ -1,0 +1,293 @@
+# Noctalia: Android Material 3 / Material You look
+# Hand-written config. Changes made in the Settings GUI go to
+# ~/.local/state/noctalia/settings.toml and override this file.
+
+[shell]
+font_family         = "Roboto"   # Android system font
+corner_radius_scale = 1.6        # M3 large, rounded shapes
+time_format         = "{:%-I:%M %p}" # 12-hour everywhere in the shell (panels, lock screen)
+circular_avatar     = true
+polkit_agent        = true       # password prompts for apps needing root (mango has no other agent)
+
+[shell.animation]
+enabled = true
+speed   = 1.0
+
+[shell.panel]
+transparency_mode        = "solid"   # M3 uses tonal surfaces, not glass
+borders                  = false     # M3 separates by tone, not outlines
+shadow                   = true      # Noctalia draws panel shadows (mango layer shadows are boxy)
+launcher_placement       = "floating"
+launcher_position        = "center"
+control_center_placement = "attached"  # quick settings drop down from the status bar, like Android
+wallpaper_placement      = "floating"
+wallpaper_position       = "center"
+session_placement        = "floating"
+clipboard_placement      = "floating"
+
+# Material You: colors generated from the wallpaper, Android's default scheme
+[theme]
+mode             = "dark"
+source           = "wallpaper"
+wallpaper_scheme = "m3-tonal-spot"
+terminal_colors  = "standard"
+
+[theme.templates]
+enable_builtin_templates = true
+builtin_ids              = ["mango", "qt", "btop"]
+
+# Material You GTK theme from NyxNiri (github.com/ech678/NyxNiri, GPL-3.0): M3 shapes + colors.
+# Rendered to noctalia-m3.css; ~/.local/bin/gtk-session-theme points gtk.css at it in mango only,
+# so niri keeps DMS's dank-colors.css.
+[theme.templates.user.nyx_gtk3]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/nyx-gtk-3.0.css"
+output_path = "$XDG_CONFIG_HOME/gtk-3.0/noctalia-m3.css"
+
+[theme.templates.user.nyx_gtk4]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/nyx-gtk-4.0.css"
+output_path = "$XDG_CONFIG_HOME/gtk-4.0/noctalia-m3.css"
+
+# Alacritty colors for the mango session only. Written without Noctalia's alacritty hook,
+# which would edit ~/.config/alacritty/alacritty.toml (shared with niri/DMS).
+# Mango launches alacritty with ~/.config/alacritty/mango.toml, which imports this file.
+[theme.templates.user.alacritty_mango]
+input_path  = "/usr/share/noctalia/assets/templates/alacritty/alacritty.toml"
+output_path = "$XDG_CONFIG_HOME/alacritty/themes/noctalia.toml"
+
+[wallpaper]
+enabled    = true
+fill_mode  = "crop"
+transition = ["fade"]
+transition_duration = 600
+
+# Vertical side bar: solid, flush against the screen edge, full height.
+# Sections sit in rounded M3 tonal "islands" (capsule groups).
+[bar.main]
+position           = "left"
+thickness          = 52
+background_opacity = 1.0
+compositor_blur    = false
+radius             = 0
+margin_ends        = 0
+margin_edge        = 0
+padding            = 10
+widget_spacing     = 10
+scale              = 1.15
+font_weight        = 600
+shadow             = false
+contact_shadow     = false
+capsule            = false
+start  = ["group:ws"]
+center = ["group:status"]
+end    = ["group:time"]
+
+# workspaces island
+[[bar.main.capsule_group]]
+id             = "ws"
+enabled        = true
+members        = ["workspaces"]
+fill           = "surface_container_high"
+radius         = 80.0
+padding        = 8.0
+widget_spacing = 6
+
+# status island: usage, sound, notifications, tray
+[[bar.main.capsule_group]]
+id             = "status"
+enabled        = true
+members        = ["cpu", "ram", "volume", "notifications", "tray"]
+fill           = "surface_container_high"
+foreground     = "on_surface"
+radius         = 80.0
+padding        = 10.0
+widget_spacing = 14
+
+# clock + quick settings island, accent colored
+[[bar.main.capsule_group]]
+id             = "time"
+enabled        = true
+members        = ["clock", "control-center"]
+fill           = "primary_container"
+foreground     = "on_primary_container"
+radius         = 80.0
+padding        = 10.0
+widget_spacing = 10
+
+# DP-1 (right monitor): bar on the right edge. HDMI-A-1 keeps the left edge.
+[bar.main.monitor.dp1]
+match    = "DP-1"
+position = "right"
+
+# workspaces: Android page-indicator style dots, only occupied ones + the active one
+[widget.workspaces]
+style              = "regular"
+show_labels        = false
+hide_when_empty    = true
+pill_scale         = 1.0
+active_pill_size   = 2.6
+inactive_pill_size = 1.0
+focused_color      = "primary"
+occupied_color     = "secondary"
+
+# volume: icon only, percentage on hover
+[widget.volume]
+peek = true
+
+[widget.clock]
+format         = "{:%-I:%M %p}"
+vertical_format = "{:%-I\n%M}"   # stacked hour over minutes on the side bar
+tooltip_format = "{:%A, %B %d}"
+font_weight    = 700
+
+# CPU and RAM usage: icon + percentage (stat's default glyph), no gauge
+[widget.cpu]
+type            = "sysmon"
+stat            = "cpu_usage"
+visualization   = "none"
+show_glyph      = true
+show_value      = true
+label_min_width = 0
+
+[widget.ram]
+type            = "sysmon"
+stat            = "ram_pct"
+visualization   = "none"
+show_glyph      = true
+show_value      = true
+label_min_width = 0
+
+# quick settings button: grid of tiles instead of the Noctalia owl
+[widget.control-center]
+glyph = "layout-grid"
+
+[widget.notifications]
+hide_when_no_unread = true
+
+# Android-style taskbar/dock
+[dock]
+enabled             = true
+position            = "bottom"
+icon_size           = 44
+main_axis_padding   = 14
+cross_axis_padding  = 10
+item_spacing        = 10
+background_opacity  = 1.0
+compositor_blur     = false
+radius              = 28
+radius_top_left     = 28
+radius_top_right    = 28
+radius_bottom_left  = 28
+radius_bottom_right = 28
+margin_edge         = 10
+shadow              = false
+auto_hide           = true
+reserve_space       = false
+magnification       = false
+active_scale        = 1.0
+inactive_scale      = 1.0
+inactive_opacity    = 1.0
+show_dots           = true
+launcher_position   = "start"
+launcher_icon       = "grid-dots"
+pinned              = ["firefox", "Alacritty"]
+
+[notification]
+offset_y = 10
+
+[osd]
+position = "top_center"
+
+[lockscreen]
+transition          = ["fade"]
+transition_duration = 500
+
+# Community plugin (github.com/noctalia-dev/community-plugins): new Bing wallpaper daily,
+# so the Material You palette changes with it, like Pixel's rotating wallpapers
+[plugins]
+enabled = ["nzlov/daily-wallpaper"]
+
+[plugin_settings."nzlov/daily-wallpaper"]
+source = "bing"
+
+# Pixel-style home screen clock: big stacked hours/minutes in the accent color, date below
+[desktop_widgets]
+enabled      = true
+widget_order = ["clock_pixel", "date_pixel"]
+
+[desktop_widgets.widget.clock_pixel]
+type       = "clock"
+output     = "DP-1"
+cx         = 300.0
+cy         = 330.0
+box_width  = 380.0
+box_height = 400.0
+
+[desktop_widgets.widget.clock_pixel.settings]
+clock_style = "digital"
+format      = "{:%-I\n%M}"
+color       = "primary"
+font_family = "Roboto"
+center_text = true
+shadow      = false
+background  = false
+
+[desktop_widgets.widget.date_pixel]
+type       = "clock"
+output     = "DP-1"
+cx         = 300.0
+cy         = 570.0
+box_width  = 380.0
+box_height = 50.0
+
+[desktop_widgets.widget.date_pixel.settings]
+clock_style = "digital"
+format      = "{:%A, %b %d}"
+color       = "on_surface"
+font_family = "Roboto"
+center_text = true
+shadow      = true
+background  = false
+
+# Idle (from NyxNiri): lock after 5 min, screen off after 6 min. No auto-suspend.
+[idle]
+behavior_order = ["lock", "screen-off"]
+
+[idle.behavior.lock]
+action  = "lock"
+enabled = true
+timeout = 300.0
+
+[idle.behavior.screen-off]
+action  = "screen_off"
+enabled = true
+timeout = 360.0
+
+# Weather for Regina, SK ("Regina, SK" fails to geocode) (Open-Meteo via Noctalia); location also drives auto light/dark and night light
+[location]
+auto_locate = false
+address     = "Regina, Saskatchewan"
+
+[weather]
+enabled = true
+unit    = "metric"
+
+[control_center]
+hidden_tabs = ["bluetooth"]   # no Bluetooth on this desktop
+
+# Home shortcut grid: the defaults minus Bluetooth
+[[control_center.shortcuts]]
+type = "wifi"
+[[control_center.shortcuts]]
+type = "caffeine"
+[[control_center.shortcuts]]
+type = "nightlight"
+[[control_center.shortcuts]]
+type = "notification"
+[[control_center.shortcuts]]
+type = "power_profile"
+
+# zsh prompt/highlight colors (M3 tokens as a zsh assoc array). ~/.zshrc sources the output
+# and re-sources it before each prompt when the palette changes.
+[theme.templates.user.zsh]
+input_path  = "$XDG_CONFIG_HOME/noctalia/templates/zsh-colors.zsh"
+output_path = "$XDG_CONFIG_HOME/zsh/noctalia-colors.zsh"

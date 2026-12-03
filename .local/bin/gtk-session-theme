@@ -1,0 +1,28 @@
+#!/bin/sh
+# Point GTK at the right theme for the current session. GTK reads one
+# ~/.config/gtk-{3,4}.0/gtk.css for every session, so each session's startup runs this.
+#   mango: NyxNiri Material You theme rendered by Noctalia (noctalia-m3.css)
+#   niri:  DankMaterialShell colors (dank-colors.css)
+# usage: gtk-session-theme [mango|niri]   (default: $XDG_CURRENT_DESKTOP)
+
+session="${1:-$XDG_CURRENT_DESKTOP}"
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+case "$session" in
+  mango) css="noctalia-m3.css"; gtk3_theme="adw-gtk3-dark" ;;
+  niri)  css="dank-colors.css"; gtk3_theme="Adwaita-dark" ;;
+  *) echo "gtk-session-theme: unknown session '$session'" >&2; exit 1 ;;
+esac
+
+for d in "$cfg/gtk-3.0" "$cfg/gtk-4.0"; do
+  mkdir -p "$d"
+  printf '@import url("%s");\n' "$css" > "$d/gtk.css"
+done
+
+# adw-gtk3 lets GTK3 apps use the libadwaita look the M3 CSS is written for
+if [ "$gtk3_theme" = adw-gtk3-dark ] && [ ! -d /usr/share/themes/adw-gtk3-dark ]; then
+  gtk3_theme="Adwaita-dark"
+fi
+command -v gsettings >/dev/null 2>&1 &&
+  gsettings set org.gnome.desktop.interface gtk-theme "$gtk3_theme" 2>/dev/null
+exit 0
